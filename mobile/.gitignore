@@ -1,0 +1,16 @@
+.kivy/
+__pycache__/
+*.pyc
+*.pyo
+
+# Buildozer / Android build output
+bin/
+.buildozer/
+.gradle/
+*.apk
+*.aab
+
+# Local runtime data
+dev-home/
+config/
+records/

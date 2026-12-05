@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 运行期生成
+config/
+records/
+config/error.log
+records/games/*.json
+records/profile.json
+assets/sounds/*.wav
+screenshots/*.err
+
+# 移动端构建/运行
+mobile/.kivy/
+mobile/dev-home/
+mobile/.buildozer/
+mobile/bin/
+mobile/*.err
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
