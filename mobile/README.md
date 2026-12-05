@@ -46,10 +46,10 @@ SHA-256：8B6B29461F62831A1FF72026184031B241C3D3BE9DCC518B1A47D7E843AA315D
 公开下载（无需 GitHub 登录）：
 
 ```text
-https://nightly.link/sinpper/xiangqi/workflows/build-android/main/xiangqi-debug-apk.zip
+https://github.com/sinpper/xiangqi/releases/download/v1.0.0-debug/xiangqi-1.0.0-arm64-v8a-debug.apk
 ```
 
-构建记录：<https://github.com/sinpper/xiangqi/actions/runs/47547059598>。下载 zip 后解压即可安装。
+Release 页面：<https://github.com/sinpper/xiangqi/releases/tag/v1.0.0-debug>。
 
 ### 前置条件
 

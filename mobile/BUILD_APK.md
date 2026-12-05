@@ -24,10 +24,12 @@
 下载地址（公开，无需 GitHub 登录）：
 
 ```text
-https://nightly.link/sinpper/xiangqi/workflows/build-android/main/xiangqi-debug-apk.zip
+https://github.com/sinpper/xiangqi/releases/download/v1.0.0-debug/xiangqi-1.0.0-arm64-v8a-debug.apk
 ```
 
-下载后解压，得到上面的 `.apk` 文件。GitHub Actions 页面底部的 `xiangqi-debug-apk` artifact 也包含同一文件。
+Release 页面：<https://github.com/sinpper/xiangqi/releases/tag/v1.0.0-debug>
+
+GitHub Actions 页面底部的 `xiangqi-debug-apk` artifact 也包含同一文件。
 
 ## 路径 A：GitHub Actions（推荐）
 
