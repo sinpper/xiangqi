@@ -18,8 +18,9 @@ presplash.color = #F3F3F3
 icon.filename = %(source.dir)s/assets/icons/app.png
 
 android.permissions = INTERNET
-android.api = 31
+android.api = 34
 android.minapi = 24
+android.build_tools = 34.0.0
 android.ndk = 25b
 android.archs = arm64-v8a
 android.allow_backup = False
