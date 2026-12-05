@@ -1,6 +1,6 @@
 # 构建中国象棋 Android APK
 
-移动端代码在 `mobile/`，APK 由 Kivy + Buildozer 构建。仓库里**不包含已编译的 APK**；本文记录两条可重复的构建路径。
+移动端代码在 `mobile/`，APK 由 Kivy + Buildozer 构建。仓库的 GitHub Actions 已成功产出 debug APK。
 
 ## 当前状态
 
@@ -10,19 +10,33 @@
 | 本地 Windows 调试 | 已完成 |
 | `buildozer.spec` | 已配置 |
 | 核心回归测试 | 4 项通过 |
-| APK 实际编译 | 未完成，需要 Linux/CI 构建环境 |
+| APK 实际编译 | ✅ GitHub Actions 已成功 |
+| 真机安装 | 尚未执行（当前无 Android 设备） |
 
-当前开发机没有 WSL、Android SDK、NDK、Gradle，且 Buildozer 不支持 Windows 原生构建。
+成功构建记录：
+
+- Workflow run：<https://github.com/sinpper/xiangqi/actions/runs/47547059598>
+- 构建提交：`97d7199`（JDK 17 / AGP 兼容）
+- 产物：`xiangqi-1.0.0-arm64-v8a-debug.apk`
+- 大小：30,470,448 字节
+- SHA-256：`8B6B29461F62831A1FF72026184031B241C3D3BE9DCC518B1A47D7E843AA315D`
+
+下载地址（公开，无需 GitHub 登录）：
+
+```text
+https://nightly.link/sinpper/xiangqi/workflows/build-android/main/xiangqi-debug-apk.zip
+```
+
+下载后解压，得到上面的 `.apk` 文件。GitHub Actions 页面底部的 `xiangqi-debug-apk` artifact 也包含同一文件。
 
 ## 路径 A：GitHub Actions（推荐）
 
 仓库自带 [`.github/workflows/build-android.yml`](../.github/workflows/build-android.yml)。
 
-1. 把整个项目推到 GitHub。
-2. 打开 **Actions → Build Android APK**。
-3. 点击 **Run workflow**。
-4. 等待测试和 APK 构建完成。
-5. 在该次运行页面底部 **Artifacts** 下载 `xiangqi-debug-apk`。
+1. 打开 **Actions → Build Android APK**。
+2. 点击 **Run workflow**。
+3. 等待测试和 APK 构建完成。
+4. 在该次运行页面底部 **Artifacts** 下载 `xiangqi-debug-apk`。
 
 产物：
 
@@ -80,6 +94,6 @@ adb install -r bin/xiangqi-1.0.0-arm64-v8a-debug.apk
 - 网络问题：Buildozer 需要访问 GitHub、Google 的 SDK/NDK 下载地址。
 - 只构建 arm64：`android.archs = arm64-v8a` 已写入 spec；如需 32 位模拟器，可改为 `arm64-v8a, armeabi-v7a`。
 
-## 为什么没有直接提交 APK
+## 说明
 
-APK 是平台二进制产物，不应手工伪造。当前环境无法完成 Android 交叉编译；在 Linux/CI 上执行上述命令即可得到可安装的 debug APK。
+APK 已由 CI 实际构建，本地保留在 `artifacts/xiangqi-debug-apk.zip` / `artifacts/apk/`。仓库不提交 30 MB 的二进制文件，使用 GitHub Actions artifact 或上面的公开下载链接分发。

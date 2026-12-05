@@ -33,9 +33,27 @@ python main.py
 
 ## 构建 APK
 
+### 已构建产物
+
+GitHub Actions 已成功构建 debug APK：
+
+```text
+xiangqi-1.0.0-arm64-v8a-debug.apk
+大小：30,470,448 字节
+SHA-256：8B6B29461F62831A1FF72026184031B241C3D3BE9DCC518B1A47D7E843AA315D
+```
+
+公开下载（无需 GitHub 登录）：
+
+```text
+https://nightly.link/sinpper/xiangqi/workflows/build-android/main/xiangqi-debug-apk.zip
+```
+
+构建记录：<https://github.com/sinpper/xiangqi/actions/runs/47547059598>。下载 zip 后解压即可安装。
+
 ### 前置条件
 
-Buildozer 需要 **Linux**（推荐 Ubuntu 22.04 WSL2）、Python 3、JDK 17、Android SDK/NDK。Windows 原生环境无法直接构建，本项目当前电脑未安装 WSL/SDK，因此仓库内只提供已配置的 `buildozer.spec`，不包含已编译 APK。
+Buildozer 需要 **Linux**（推荐 Ubuntu 22.04 WSL2）、Python 3、JDK 17、Android SDK/NDK。Windows 原生环境无法直接构建；仓库同时提供已配置的 `buildozer.spec` 和 GitHub Actions 工作流。
 
 ### WSL2 / Ubuntu 示例
 
@@ -64,7 +82,7 @@ adb install -r bin/xiangqi-1.0.0-arm64-v8a-debug.apk
 
 ### GitHub Actions 云端构建
 
-仓库已带 `.github/workflows/build-android.yml`。把项目推到 GitHub 后，在 **Actions → Build Android APK → Run workflow** 运行，成功后在该次运行的 **Artifacts** 下载 `xiangqi-debug-apk`。这条路径不需要本机安装 WSL 或 Android SDK。
+仓库已带 `.github/workflows/build-android.yml`。在 **Actions → Build Android APK → Run workflow** 运行，成功后在该次运行的 **Artifacts** 下载 `xiangqi-debug-apk`。这条路径不需要本机安装 WSL 或 Android SDK。
 
 更完整的构建、签名校验、adb 安装和故障排查见 [BUILD_APK.md](BUILD_APK.md)。
 

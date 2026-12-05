@@ -24,3 +24,5 @@ mobile/*.err
 *.swp
 
 *.log
+
+artifacts/
