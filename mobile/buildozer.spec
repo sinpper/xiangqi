@@ -12,6 +12,10 @@ version = 1.0.0
 
 requirements = python3,kivy==2.3.2
 
+# 固定 python-for-android 版本，避免 master 分支选择未发布的
+# build-tools;38.0.0rc1（SDK 中实际名称是 38.0.0-rc1）。
+p4a.branch = v2024.01.21
+
 orientation = portrait
 fullscreen = 0
 presplash.color = #F3F3F3
