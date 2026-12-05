@@ -22,3 +22,5 @@ mobile/*.err
 .vscode/
 .idea/
 *.swp
+
+*.log
