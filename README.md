@@ -255,3 +255,15 @@ auto 模式下模型评估与自动选档：
 | 移动端结算 | 逐手回放 |
 | --- | --- |
 | ![移动端结算](screenshots/33-mobile-result.png) | ![移动端回放](screenshots/34-mobile-replay-step.png) |
+
+
+## Android APK
+
+Kivy 移动端位于 [mobile/](mobile/)，已由 GitHub Actions 成功构建 arm64-v8a debug APK：
+
+- 下载：[xiangqi-1.0.0-arm64-v8a-debug.apk](https://github.com/sinpper/xiangqi/releases/download/v1.0.0-debug/xiangqi-1.0.0-arm64-v8a-debug.apk)
+- Release：[v1.0.0-debug](https://github.com/sinpper/xiangqi/releases/tag/v1.0.0-debug)
+- SHA-256：`8B6B29461F62831A1FF72026184031B241C3D3BE9DCC518B1A47D7E843AA315D`
+- 适用：Android 7.0+ / arm64-v8a；鸿蒙 4.0 的安卓兼容层可安装，HarmonyOS NEXT 不支持 APK。
+
+构建说明见 [mobile/BUILD_APK.md](mobile/BUILD_APK.md)。
