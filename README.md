@@ -273,7 +273,7 @@ Kivy 移动端位于 [mobile/](mobile/)，已由 GitHub Actions 成功构建 arm
 
 已用 PyInstaller 打包，目标电脑**不需要安装 Python/PyQt5**：
 
-- 下载：[Xiangqi-Windows-x64.zip](dist/Xiangqi-Windows-x64.zip)（约 39 MB）
+- 构建产物：`dist/Xiangqi-Windows-x64.zip`（约 39 MB，本仓库不提交二进制，运行 `build_exe.bat` 生成）
 - 解压后双击：`Xiangqi-Windows-x64/Xiangqi.exe`
 - SHA-256：`4ED066383D92E201685CD1653AF8BB0FCC2C8BB455721A7D5E3D3C9D637E65D3`
 - 要求：Windows 10/11 x64
