@@ -267,3 +267,16 @@ Kivy 移动端位于 [mobile/](mobile/)，已由 GitHub Actions 成功构建 arm
 - 适用：Android 7.0+ / arm64-v8a；鸿蒙 4.0 的安卓兼容层可安装，HarmonyOS NEXT 不支持 APK。
 
 构建说明见 [mobile/BUILD_APK.md](mobile/BUILD_APK.md)。
+
+
+## Windows 独立 EXE（免安装便携版）
+
+已用 PyInstaller 打包，目标电脑**不需要安装 Python/PyQt5**：
+
+- 下载：[Xiangqi-Windows-x64.zip](dist/Xiangqi-Windows-x64.zip)（约 39 MB）
+- 解压后双击：`Xiangqi-Windows-x64/Xiangqi.exe`
+- SHA-256：`4ED066383D92E201685CD1653AF8BB0FCC2C8BB455721A7D5E3D3C9D637E65D3`
+- 要求：Windows 10/11 x64
+- 配置与棋谱会生成在 `Xiangqi.exe` 同目录的 `config/`、`records/`
+
+注意：需要**完整解压整个文件夹**，不能只拷贝 `Xiangqi.exe`，因为 `_internal/` 中包含 Qt/Python 运行库。重新打包运行 `build_exe.bat`。

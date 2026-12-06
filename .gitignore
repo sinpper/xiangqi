@@ -26,3 +26,7 @@ mobile/*.err
 *.log
 
 artifacts/
+dist/
+build/pyi/
+build/Xiangqi/
+*.spec
