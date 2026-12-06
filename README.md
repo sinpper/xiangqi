@@ -1,4 +1,4 @@
-﻿# 中国象棋 · Win11 风格人机 / 联机对弈
+# 中国象棋 · Win11 风格人机 / 联机对弈
 
 一个纯 Python + PyQt5 实现的中国象棋桌面游戏。启动时可选择 **人机对战** 或 **真人对战**；人机支持红/黑/随机执子、6 档强度与基于轻量机器学习的 auto 自动匹配；真人支持局域网创建房间或连接好友，房主可随机或指定执色。默认窗口启动，支持全屏、最大化与自由缩放，界面采用 Win11 浅色云母卡片风格，并带 0.18 秒左右的棋子移动轨迹、残影与面板淡入过渡。
 
@@ -259,35 +259,22 @@ auto 模式下模型评估与自动选档：
 
 ## Android APK
 
-Kivy 移动端位于 [mobile/](mobile/)，已由 GitHub Actions 成功构建 arm64-v8a debug APK：
+Kivy 移动端源码位于 [mobile/](mobile/)。
 
-- 下载：[xiangqi-1.0.0-arm64-v8a-debug.apk](https://github.com/sinpper/xiangqi/releases/download/v1.0.0-debug/xiangqi-1.0.0-arm64-v8a-debug.apk)
-- Release：[v1.0.0-debug](https://github.com/sinpper/xiangqi/releases/tag/v1.0.0-debug)
-- SHA-256：`92B0A5DE5225D1023951DBD02B01B74F53C75669628A8CDAE6AFB6E6F9C0E36E`
-- 适用：Android 7.0+ / arm64-v8a；鸿蒙 4.0 的安卓兼容层可安装，HarmonyOS NEXT 不支持 APK。
+按当前“只保留源代码、不重新打包”的要求，之前构建的 APK 与 Release 已删除，仓库不再提供预编译安装包。需要安装包时请按 [mobile/BUILD_APK.md](mobile/BUILD_APK.md) 在 Linux/WSL 或 CI 中重新构建。
 
-构建说明见 [mobile/BUILD_APK.md](mobile/BUILD_APK.md)。
+- 目标：Android 7.0+ / arm64-v8a；鸿蒙 4.0 的安卓兼容层可安装，HarmonyOS NEXT 不支持 APK。
+- 当前仓库只保留 Kivy 源码、`buildozer.spec` 和构建说明。
 
 
 ## Windows 单文件 EXE（免安装）
 
-已生成**单文件**版本，目标电脑不需要安装 Python/PyQt5：
+按当前“只保留源代码、不重新打包”的要求，之前构建的 `Xiangqi.exe`、`dist/` 和 Release 已删除，仓库不再提供预编译 EXE。
 
-- 下载：[Xiangqi.exe](https://github.com/sinpper/xiangqi/releases/download/v1.0.0-win64/Xiangqi.exe)
-- Release：[v1.0.0-win64](https://github.com/sinpper/xiangqi/releases/tag/v1.0.0-win64)
-- 构建产物：`dist/Xiangqi.exe`（39,208,448 B，本仓库不提交二进制，运行 `build_exe.bat` 生成）
-- SHA-256：`647ACCD8F1E27966669971760E033A14DBFED62EB76E24A31D46CC7CE9372958`
-- 要求：Windows 10/11 x64；系统自带 .NET Framework 4.8
-- 分发时**只拷贝这一个 `Xiangqi.exe` 即可**。
+源码仍保留 [build_exe.bat](build_exe.bat) 与 [launcher/Launcher.cs](launcher/Launcher.cs)，需要时可在 Windows + Python 3.9 + PyInstaller 环境重新生成单文件 EXE。
 
-首次运行会在 EXE 同目录自动创建 `Xiangqi_runtime/`，把内置运行环境解压到其中；配置与棋谱位于：
-
-```text
-Xiangqi_runtime/app/config/config.json
-Xiangqi_runtime/app/records/
-```
-
-之后再次启动会复用已解压的运行环境，不会重复解压。删除 `Xiangqi_runtime/` 即可恢复首次运行状态（会丢失本地配置/棋谱）。如果 EXE 所在目录不可写，启动器会回退到 `%LOCALAPPDATA%\Xiangqi\1.0.0`。
+- 目标：Windows 10/11 x64；.NET Framework 4.8
+- 生成物为单文件，首次运行会在 EXE 同目录自动创建 `Xiangqi_runtime/`；配置与棋谱位于 `Xiangqi_runtime/app/config/config.json`、`Xiangqi_runtime/app/records/`。
 
 重新打包运行：
 

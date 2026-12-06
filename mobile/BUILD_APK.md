@@ -1,6 +1,6 @@
-﻿# 构建中国象棋 Android APK
+# 构建中国象棋 Android APK
 
-移动端代码在 `mobile/`，APK 由 Kivy + Buildozer 构建。仓库的 GitHub Actions 已成功产出 debug APK。
+移动端代码在 `mobile/`，APK 由 Kivy + Buildozer 构建。仓库只保留源码与构建配置；按当前要求，预编译 APK 和 Release 已删除。
 
 ## 当前状态
 
@@ -10,26 +10,10 @@
 | 本地 Windows 调试 | 已完成 |
 | `buildozer.spec` | 已配置 |
 | 核心回归测试 | 4 项通过 |
-| APK 实际编译 | ✅ GitHub Actions 已成功 |
+| APK 实际编译 | 已由 GitHub Actions 验证；当前仓库不保留产物 |
 | 真机安装 | 尚未执行（当前无 Android 设备） |
 
-成功构建记录：
-
-- Workflow run：<https://github.com/sinpper/xiangqi/actions/runs/47547059598>
-- 构建提交：`97d7199`（JDK 17 / AGP 兼容）
-- 产物：`xiangqi-1.0.0-arm64-v8a-debug.apk`
-- 大小：30,471,740 字节
-- SHA-256：`92B0A5DE5225D1023951DBD02B01B74F53C75669628A8CDAE6AFB6E6F9C0E36E`
-
-下载地址（公开，无需 GitHub 登录）：
-
-```text
-https://github.com/sinpper/xiangqi/releases/download/v1.0.0-debug/xiangqi-1.0.0-arm64-v8a-debug.apk
-```
-
-Release 页面：<https://github.com/sinpper/xiangqi/releases/tag/v1.0.0-debug>
-
-GitHub Actions 页面底部的 `xiangqi-debug-apk` artifact 也包含同一文件。
+需要安装包时，按下方 GitHub Actions 或 Linux/WSL 步骤重新构建；本文不再提供预编译下载地址。
 
 ## 路径 A：GitHub Actions（推荐）
 
@@ -98,4 +82,4 @@ adb install -r bin/xiangqi-1.0.0-arm64-v8a-debug.apk
 
 ## 说明
 
-APK 已由 CI 实际构建，本地保留在 `artifacts/xiangqi-debug-apk.zip` / `artifacts/apk/`。仓库不提交 30 MB 的二进制文件，使用 GitHub Actions artifact 或上面的公开下载链接分发。
+APK 已由 CI 验证可构建；按当前“只保留源代码、不重新打包”的要求，本地 `artifacts/`、`bin/` 与 GitHub Release 均已删除。需要安装包时使用 GitHub Actions artifact 或重新运行 Linux/WSL 构建。
