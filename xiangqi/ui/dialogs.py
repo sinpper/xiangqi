@@ -268,19 +268,44 @@ class StartModeDialog(BaseDialog):
 
 
 class NewGameDialog(BaseDialog):
-    """人机对战设置：执子三选一 + 强度下拉（自动在首位）。"""
+    """创建对局：人机设置或切换到真人联机。"""
 
     def __init__(self, config: Config, auto_level: int, rating: int, parent=None):
-        super().__init__("人机对战", "选择执子与电脑强度", parent, width=560)
+        super().__init__("创建对局", "人机对战，或切换到局域网真人对战", parent, width=560)
         self.config = config
         self._auto_level = max(1, min(6, int(auto_level)))
         self._manual_level = max(1, min(6, int(config.get("difficulty", 3))))
         self._rating = int(rating)
         self._random_side = random.choice((RED, BLACK))
+        self.mode = "ai"
+
+        mode_title = QLabel("对战方式", self.card)
+        mode_title.setObjectName("CardTitle")
+        self.content_layout.addWidget(mode_title)
+
+        mode_row = QHBoxLayout()
+        mode_row.setSpacing(8)
+        self.mode_group = QButtonGroup(self)
+        self.mode_group.setExclusive(True)
+        self.ai_btn = QPushButton("人机对战", self.card)
+        self.human_btn = QPushButton("真人对战", self.card)
+        for index, button in enumerate((self.ai_btn, self.human_btn)):
+            button.setObjectName("Choice")
+            button.setCheckable(True)
+            button.setCursor(Qt.PointingHandCursor)
+            self.mode_group.addButton(button, index)
+            mode_row.addWidget(button, 1)
+        self.ai_btn.setChecked(True)
+        self.content_layout.addLayout(mode_row)
+
+        self.ai_options = QWidget(self.card)
+        ai_layout = QVBoxLayout(self.ai_options)
+        ai_layout.setContentsMargins(0, 0, 0, 0)
+        ai_layout.setSpacing(12)
 
         side_title = QLabel("执子", self.card)
         side_title.setObjectName("CardTitle")
-        self.content_layout.addWidget(side_title)
+        ai_layout.addWidget(side_title)
 
         side_row = QHBoxLayout()
         side_row.setSpacing(8)
@@ -295,10 +320,10 @@ class NewGameDialog(BaseDialog):
             button.setCursor(Qt.PointingHandCursor)
             self.side_group.addButton(button, index)
             side_row.addWidget(button, 1)
-        self.content_layout.addLayout(side_row)
+        ai_layout.addLayout(side_row)
         self.side_detail = QLabel("", self.card)
         self.side_detail.setObjectName("Sub")
-        self.content_layout.addWidget(self.side_detail)
+        ai_layout.addWidget(self.side_detail)
 
         level_head = QHBoxLayout()
         level_title = QLabel("电脑强度", self.card)
@@ -306,7 +331,7 @@ class NewGameDialog(BaseDialog):
         level_head.addWidget(level_title)
         level_head.addStretch(1)
         level_head.addWidget(QLabel("自动选项会随战绩调整", self.card))
-        self.content_layout.addLayout(level_head)
+        ai_layout.addLayout(level_head)
 
         self.level_combo = QComboBox(self.card)
         self.level_combo.addItem("自动 · 按近期表现匹配", 0)
@@ -314,15 +339,26 @@ class NewGameDialog(BaseDialog):
             item = DIFFICULTIES[level]
             self.level_combo.addItem(f"{item.level}  {item.name}", item.level)
         self.level_combo.setMinimumHeight(38)
-        self.content_layout.addWidget(self.level_combo)
+        ai_layout.addWidget(self.level_combo)
 
         self.level_detail = QLabel("", self.card)
         self.level_detail.setObjectName("Sub")
         self.level_detail.setWordWrap(True)
-        self.content_layout.addWidget(self.level_detail)
+        ai_layout.addWidget(self.level_detail)
+        self.content_layout.addWidget(self.ai_options)
+
+        self.human_note = QLabel(
+            "真人对战将在下一步创建房间或连接服务器；"
+            "执色由房主分配，对局不计入人机评分。",
+            self.card,
+        )
+        self.human_note.setObjectName("Sub")
+        self.human_note.setWordWrap(True)
+        self.human_note.hide()
+        self.content_layout.addWidget(self.human_note)
 
         self.add_footer_button("取消", "Secondary", self.reject, 78)
-        self.add_footer_button("开始对局", "Primary", self.accept, 100)
+        self._start_btn = self.add_footer_button("开始对局", "Primary", self.accept, 100)
 
         pref = str(config.get("player_side", "red"))
         checked = {"black": 1, "random": 2}.get(pref, 0)
@@ -332,9 +368,31 @@ class NewGameDialog(BaseDialog):
         self.level_combo.setCurrentIndex(max(0, index))
         self.side_group.buttonClicked.connect(self._on_side_changed)
         self.level_combo.currentIndexChanged.connect(self._on_level_changed)
+        self.mode_group.buttonClicked.connect(self._on_mode_changed)
         self._on_side_changed()
         self._on_level_changed()
+        self._on_mode_changed()
         self.finish_layout()
+
+    def _on_mode_changed(self, *args):
+        self.mode = "human" if self.human_btn.isChecked() else "ai"
+        ai_mode = self.mode == "ai"
+        self.ai_options.setVisible(ai_mode)
+        self.human_note.setVisible(not ai_mode)
+        self._start_btn.setText("开始对局" if ai_mode else "下一步")
+        if ai_mode:
+            self._on_side_changed()
+            self._on_level_changed()
+        self._fit_height()
+
+    def _fit_height(self):
+        if not self.isVisible():
+            return
+        self.setMinimumHeight(0)
+        self.setMaximumHeight(16777215)
+        self.layout().activate()
+        self.adjustSize()
+        self.setFixedHeight(self.sizeHint().height())
 
     def _on_side_changed(self, *args):
         choice = self.side_choice

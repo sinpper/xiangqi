@@ -889,6 +889,9 @@ class MainWindow(QWidget):
             )
             if dialog.exec_() != QDialog.Accepted:
                 return
+            if dialog.mode == "human":
+                QTimer.singleShot(0, self._open_online_setup)
+                return
             side, level, auto = dialog.player_side, dialog.level, dialog.auto_mode
             choice = dialog.side_choice
         if side is None:
