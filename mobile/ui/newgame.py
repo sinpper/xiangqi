@@ -4,6 +4,7 @@ from __future__ import annotations
 import random
 from typing import Callable
 
+from kivy.clock import Clock
 from kivy.metrics import dp, sp
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.spinner import Spinner
@@ -44,8 +45,8 @@ class SideGroup:
 
 class NewGameSheet(Sheet):
     def __init__(self, app, on_start: Callable, **kwargs):
-        super().__init__(title="人机对战", subtitle="选择执子与电脑强度",
-                         height=dp(390), **kwargs)
+        super().__init__(title="创建对局", subtitle="人机对战，或切换到局域网真人对战",
+                         height=dp(430), **kwargs)
         self.app = app
         self.on_start = on_start
         body = self.content
@@ -84,8 +85,17 @@ class NewGameSheet(Sheet):
         body.add_widget(self.level_hint)
         self._on_level()
 
+        online = FlatButton(text="切换到真人对战", variant="ghost",
+                            size_hint_y=None, height=dp(38))
+        online.bind(on_release=lambda *_: self._open_online())
+        body.add_widget(online)
+
         self.add_footer_button("取消", self.close, "ghost")
         self.add_footer_button("开始对局", self._start, "primary")
+
+    def _open_online(self):
+        self.close()
+        Clock.schedule_once(lambda *_: self.app.open_online_setup(), 0)
 
     def _selected_level(self) -> int:
         first = self.level_spinner.text.split(" ", 1)[0]
