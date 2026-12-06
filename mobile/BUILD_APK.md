@@ -1,4 +1,4 @@
-# 构建中国象棋 Android APK
+﻿# 构建中国象棋 Android APK
 
 移动端代码在 `mobile/`，APK 由 Kivy + Buildozer 构建。仓库的 GitHub Actions 已成功产出 debug APK。
 
@@ -18,8 +18,8 @@
 - Workflow run：<https://github.com/sinpper/xiangqi/actions/runs/47547059598>
 - 构建提交：`97d7199`（JDK 17 / AGP 兼容）
 - 产物：`xiangqi-1.0.0-arm64-v8a-debug.apk`
-- 大小：30,470,448 字节
-- SHA-256：`8B6B29461F62831A1FF72026184031B241C3D3BE9DCC518B1A47D7E843AA315D`
+- 大小：30,471,740 字节
+- SHA-256：`92B0A5DE5225D1023951DBD02B01B74F53C75669628A8CDAE6AFB6E6F9C0E36E`
 
 下载地址（公开，无需 GitHub 登录）：
 

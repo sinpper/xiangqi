@@ -1,4 +1,4 @@
-# 中国象棋 · Win11 风格人机 / 联机对弈
+﻿# 中国象棋 · Win11 风格人机 / 联机对弈
 
 一个纯 Python + PyQt5 实现的中国象棋桌面游戏。启动时可选择 **人机对战** 或 **真人对战**；人机支持红/黑/随机执子、6 档强度与基于轻量机器学习的 auto 自动匹配；真人支持局域网创建房间或连接好友，房主可随机或指定执色。默认窗口启动，支持全屏、最大化与自由缩放，界面采用 Win11 浅色云母卡片风格，并带 0.18 秒左右的棋子移动轨迹、残影与面板淡入过渡。
 
@@ -263,7 +263,7 @@ Kivy 移动端位于 [mobile/](mobile/)，已由 GitHub Actions 成功构建 arm
 
 - 下载：[xiangqi-1.0.0-arm64-v8a-debug.apk](https://github.com/sinpper/xiangqi/releases/download/v1.0.0-debug/xiangqi-1.0.0-arm64-v8a-debug.apk)
 - Release：[v1.0.0-debug](https://github.com/sinpper/xiangqi/releases/tag/v1.0.0-debug)
-- SHA-256：`8B6B29461F62831A1FF72026184031B241C3D3BE9DCC518B1A47D7E843AA315D`
+- SHA-256：`92B0A5DE5225D1023951DBD02B01B74F53C75669628A8CDAE6AFB6E6F9C0E36E`
 - 适用：Android 7.0+ / arm64-v8a；鸿蒙 4.0 的安卓兼容层可安装，HarmonyOS NEXT 不支持 APK。
 
 构建说明见 [mobile/BUILD_APK.md](mobile/BUILD_APK.md)。

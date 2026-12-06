@@ -1,4 +1,4 @@
-# 中国象棋 · 移动端（Kivy）
+﻿# 中国象棋 · 移动端（Kivy）
 
 这是桌面版 `PyQt5` 之外独立重构的移动端，目标是把现有规则、AI、棋谱和联机能力复用到 Android APK，并通过鸿蒙 4.0 的安卓兼容层安装。桌面版文件不受影响。
 
@@ -39,8 +39,8 @@ GitHub Actions 已成功构建 debug APK：
 
 ```text
 xiangqi-1.0.0-arm64-v8a-debug.apk
-大小：30,470,448 字节
-SHA-256：8B6B29461F62831A1FF72026184031B241C3D3BE9DCC518B1A47D7E843AA315D
+大小：30,471,740 字节
+SHA-256：92B0A5DE5225D1023951DBD02B01B74F53C75669628A8CDAE6AFB6E6F9C0E36E
 ```
 
 公开下载（无需 GitHub 登录）：
