@@ -269,14 +269,29 @@ Kivy 移动端位于 [mobile/](mobile/)，已由 GitHub Actions 成功构建 arm
 构建说明见 [mobile/BUILD_APK.md](mobile/BUILD_APK.md)。
 
 
-## Windows 独立 EXE（免安装便携版）
+## Windows 单文件 EXE（免安装）
 
-已用 PyInstaller 打包，目标电脑**不需要安装 Python/PyQt5**：
+已生成**单文件**版本，目标电脑不需要安装 Python/PyQt5：
 
-- 构建产物：`dist/Xiangqi-Windows-x64.zip`（约 39 MB，本仓库不提交二进制，运行 `build_exe.bat` 生成）
-- 解压后双击：`Xiangqi-Windows-x64/Xiangqi.exe`
-- SHA-256：`4ED066383D92E201685CD1653AF8BB0FCC2C8BB455721A7D5E3D3C9D637E65D3`
-- 要求：Windows 10/11 x64
-- 配置与棋谱会生成在 `Xiangqi.exe` 同目录的 `config/`、`records/`
+- 构建产物：`dist/Xiangqi.exe`（约 37.4 MB，本仓库不提交二进制，运行 `build_exe.bat` 生成）
+- SHA-256：`93D017348ACEC32D619A564BEA5F4331D7FD33C8AA93CEA9D4F517003F5E4F51`
+- 要求：Windows 10/11 x64；系统自带 .NET Framework 4.8
+- 分发时**只拷贝这一个 `Xiangqi.exe` 即可**。
 
-注意：需要**完整解压整个文件夹**，不能只拷贝 `Xiangqi.exe`，因为 `_internal/` 中包含 Qt/Python 运行库。重新打包运行 `build_exe.bat`。
+首次运行会在 EXE 同目录自动创建 `Xiangqi_runtime/`，把内置运行环境解压到其中；配置与棋谱位于：
+
+```text
+Xiangqi_runtime/app/config/config.json
+Xiangqi_runtime/app/records/
+```
+
+之后再次启动会复用已解压的运行环境，不会重复解压。删除 `Xiangqi_runtime/` 即可恢复首次运行状态（会丢失本地配置/棋谱）。如果 EXE 所在目录不可写，启动器会回退到 `%LOCALAPPDATA%\Xiangqi\1.0.0`。
+
+重新打包运行：
+
+```bat
+build_exe.bat
+```
+
+脚本会先构建 onedir 载荷，再将其嵌入 C# 启动器，生成 `dist\Xiangqi.exe`。启动器源码在 `launcher/Launcher.cs`。
+
