@@ -86,6 +86,12 @@ class NetworkTest(unittest.TestCase):
             self.assertTrue(guest.send_move(guest_uci, guest_side))
             self.assertTrue(_wait(app, lambda: bool(state["host_moves"])))
             self.assertEqual(state["host_moves"][0][0], guest_uci)
+
+            rejected = []
+            guest.move_rejected.connect(lambda uci, reason: rejected.append((uci, reason)))
+            self.assertTrue(host.send_reject(guest_uci, "还没轮到你走棋"))
+            self.assertTrue(_wait(app, lambda: bool(rejected)))
+            self.assertEqual(rejected[0], (guest_uci, "还没轮到你走棋"))
         finally:
             host.close(notify=False)
             guest.close(notify=False)

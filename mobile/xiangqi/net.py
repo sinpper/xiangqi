@@ -68,6 +68,7 @@ class NetworkSession:
         self.peer_joined: Optional[Callable[[str], None]] = None
         self.game_started: Optional[Callable[[Dict[str, Any]], None]] = None
         self.move_received: Optional[Callable[[str, str], None]] = None
+        self.move_rejected: Optional[Callable[[str, str], None]] = None
         self.resigned: Optional[Callable[[str], None]] = None
         self.peer_left: Optional[Callable[[str], None]] = None
         self.error: Optional[Callable[[str], None]] = None
@@ -180,6 +181,10 @@ class NetworkSession:
             if self.resigned:
                 self.resigned(str(msg.get("side", "red")))
             return
+        if kind == "reject":
+            if self.move_rejected:
+                self.move_rejected(str(msg.get("uci", "")), str(msg.get("reason", "对方未接受这步棋")))
+            return
         if kind == "error":
             self._emit_error(str(msg.get("message", "联机出现错误")))
             return
@@ -210,6 +215,9 @@ class NetworkSession:
 
     def send_resign(self, side) -> bool:
         return self._send({"t": "resign", "side": self._side_name(side)})
+
+    def send_reject(self, uci: str, reason: str) -> bool:
+        return self._send({"t": "reject", "uci": str(uci), "reason": str(reason)[:120]})
 
     def send_error(self, message: str) -> bool:
         return self._send({"t": "error", "message": str(message)[:200]})

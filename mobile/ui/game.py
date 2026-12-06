@@ -92,6 +92,9 @@ class GameScreen(BaseScreen):
         self.engine = XiangqiEngine()
         self._token = 0
         self._busy = False
+        self._pending_uci = None
+        self._pending_event = None
+        self._pending_token = 0
         self._finished = False
         self._hint_running = False
         self._clock_event = None
@@ -199,7 +202,7 @@ class GameScreen(BaseScreen):
             self.turn_label.text = game.result.text
             self.turn_label.color = theme.RED if game.result.winner is not None else theme.TEXT
         elif self._busy:
-            self.turn_label.text = "等待对方确认…" if game.mode == "human" else "电脑思考中…"
+            self.turn_label.text = "等待房主确认…" if game.mode == "human" else "电脑思考中…"
             self.turn_label.color = theme.SUB
         elif game.player_turn:
             self.turn_label.text = "轮到你走棋"
@@ -345,12 +348,11 @@ class GameScreen(BaseScreen):
             return
         uci = uci_from_move(frm, to)
         if self.online is not None and self.online.is_guest:
+            self._begin_pending(uci)
             self._busy = True
             self._refresh()
             if not self.online.send_move(uci, self.game.player_side):
-                self._busy = False
-                self._refresh()
-                self.app.toast("发送失败，请检查连接")
+                self._clear_pending("发送失败，请检查连接")
             return
         try:
             record = self.game.apply_move((frm, to), by_player=True)
@@ -532,8 +534,39 @@ class GameScreen(BaseScreen):
         self.app.go_home()
 
     # ------------------------------------------------------------------ 联机
+    def _begin_pending(self, uci: str):
+        self._pending_token += 1
+        token = self._pending_token
+        self._pending_uci = str(uci)
+        if self._pending_event is not None:
+            self._pending_event.cancel()
+        self._pending_event = Clock.schedule_once(
+            lambda *_: self._pending_timeout(token), 6.0
+        )
+
+    def _clear_pending(self, message: str = ""):
+        self._pending_token += 1
+        if self._pending_event is not None:
+            self._pending_event.cancel()
+            self._pending_event = None
+        self._pending_uci = None
+        self._busy = False
+        self._refresh()
+        if message:
+            self.app.toast(str(message))
+
+    def _pending_timeout(self, token: int):
+        if token != self._pending_token:
+            return
+        self._pending_event = None
+        self._pending_uci = None
+        self._busy = False
+        self._refresh()
+        self.app.toast("房主未确认这步棋，请检查连接")
+
     def _bind_online(self):
         self.online.move_received = self._network_move
+        self.online.move_rejected = self._network_reject
         self.online.resigned = self._network_resign
         self.online.peer_left = self._network_left
         self.online.error = self._network_error
@@ -545,20 +578,40 @@ class GameScreen(BaseScreen):
 
     def _do_network_move(self, uci: str, side_name: str):
         if self._finished or self.game.is_over:
+            if self.online.is_host:
+                self.online.send_reject(uci, "对局已结束")
             return
         side = RED if side_name == "red" else BLACK
         if self.game.board.side != side:
+            if self.online.is_host:
+                self.online.send_reject(uci, "还没轮到你走棋")
+            if self._pending_uci:
+                self._clear_pending("房主未接受这步棋，请等待同步")
             return
         try:
             frm = (ord(uci[0]) - 97) + (9 - int(uci[1])) * 9
             to = (ord(uci[2]) - 97) + (9 - int(uci[3])) * 9
             record = self.game.apply_move((frm, to), by_player=(side == self.game.player_side))
         except Exception:
+            if self.online.is_host:
+                self.online.send_reject(uci, "这步棋不合法")
+            if self._pending_uci:
+                self._clear_pending("房主判定这步棋不合法")
             return
         if self.online.is_host:
             self.online.send_move(record.uci, record.side)
-        self._busy = False
+        self._clear_pending()
         self._animate_and_after(record)
+
+    def _network_reject(self, uci: str, reason: str):
+        Clock.schedule_once(lambda *_: self._do_network_reject(uci, reason), 0)
+
+    def _do_network_reject(self, uci: str, reason: str):
+        if self._pending_uci is None:
+            return
+        if self._pending_uci != uci:
+            return
+        self._clear_pending(reason or "房主未接受这步棋")
 
     def _network_resign(self, side_name: str):
         Clock.schedule_once(lambda *_: self._do_network_resign(side_name), 0)
@@ -588,6 +641,11 @@ class GameScreen(BaseScreen):
             return
         self._finished = True
         self._busy = False
+        self._pending_uci = None
+        self._pending_token += 1
+        if self._pending_event is not None:
+            self._pending_event.cancel()
+            self._pending_event = None
         self._token += 1
         self.engine.cancel()
         if self._clock_event:
@@ -646,6 +704,11 @@ class GameScreen(BaseScreen):
 
     def shutdown(self):
         self._token += 1
+        self._pending_token += 1
+        if self._pending_event is not None:
+            self._pending_event.cancel()
+            self._pending_event = None
+        self._pending_uci = None
         try:
             self.engine.cancel()
         except Exception:

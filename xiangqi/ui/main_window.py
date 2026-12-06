@@ -146,6 +146,8 @@ class MainWindow(QWidget):
         self._review_total = 0
         self._busy = False
         self._busy_text = ""
+        self._pending_move_uci: Optional[str] = None
+        self._pending_token = 0
         self._analysis_active = False
         self._analysis = None
         self._finish_started = False
@@ -597,6 +599,8 @@ class MainWindow(QWidget):
         self.review_mode = False
         self._busy = False
         self._busy_text = ""
+        self._pending_move_uci = None
+        self._pending_token += 1
         self._analysis_active = False
         self._analysis = None
         self._finish_started = False
@@ -720,6 +724,7 @@ class MainWindow(QWidget):
         session.peer_joined.connect(self._on_peer_joined)
         session.game_started.connect(self._on_game_started)
         session.move_received.connect(self._on_network_move)
+        session.move_rejected.connect(self._on_network_reject)
         session.resigned.connect(self._on_network_resign)
         session.peer_left.connect(self._on_peer_left)
         session.error.connect(self._on_network_error)
@@ -824,6 +829,8 @@ class MainWindow(QWidget):
         self._game_seq += 1
         self._busy = False
         self._busy_text = ""
+        self._pending_move_uci = None
+        self._pending_token += 1
         self._analysis_active = False
         self._analysis = None
         self._opening_key = ""
@@ -942,12 +949,15 @@ class MainWindow(QWidget):
                 self._notify("这步棋不能走")
                 return
             if not self.session.is_host:
+                uci = uci_from_move(frm, to)
                 try:
-                    self.session.send_move(uci_from_move(frm, to), self.game.player_side)
+                    if not self.session.send_move(uci, self.game.player_side):
+                        raise OSError("连接已断开")
                 except Exception as exc:
                     self._notify(f"发送走子失败：{exc}")
                     return
-                self._set_busy(True, "等待对方确认…")
+                self._begin_pending_move(uci)
+                self._set_busy(True, "等待房主确认…")
                 self.board.set_interactive(False)
                 return
         record = self.game.apply_move((frm, to), by_player=True, elapsed_ms=self.game.turn_elapsed_ms())
@@ -1198,32 +1208,74 @@ class MainWindow(QWidget):
     # ------------------------------------------------------------------
     # 联机事件
     # ------------------------------------------------------------------
+    def _begin_pending_move(self, uci: str):
+        self._pending_move_uci = str(uci)
+        self._pending_token += 1
+        token = self._pending_token
+        QTimer.singleShot(6000, lambda: self._pending_timeout(token))
+
+    def _clear_pending_move(self, message: str = ""):
+        self._pending_token += 1
+        self._pending_move_uci = None
+        if self._busy and self._busy_text.startswith("等待"):
+            self._set_busy(False)
+        if message:
+            self._notify(str(message))
+
+    def _pending_timeout(self, token: int):
+        if token != self._pending_token or not self._pending_move_uci:
+            return
+        self._pending_move_uci = None
+        self._set_busy(False)
+        self._notify("房主未确认这步棋，请检查连接")
+
+    def _on_network_reject(self, uci: str, reason: str):
+        if not self._pending_move_uci or self._pending_move_uci != uci:
+            return
+        self._pending_move_uci = None
+        self._pending_token += 1
+        self._set_busy(False)
+        self._notify(reason or "房主未接受这步棋")
+
     def _on_network_move(self, uci: str, side: str):
         if self.game is None or self.game.mode != "human" or self.game.is_over:
+            if self.session is not None and self.session.is_host:
+                self.session.send_reject(uci, "对局已结束")
             return
         side_int = RED if side == "red" else BLACK
         if self.game.board.side != side_int:
+            if self.session is not None and self.session.is_host:
+                self.session.send_reject(uci, "还没轮到你走棋")
+            self._clear_pending_move("房主未接受这步棋，请等待同步")
             return
         try:
             move = move_from_uci(uci)
         except Exception:
-            self._notify("收到无效的联机走子")
+            if self.session is not None and self.session.is_host:
+                self.session.send_reject(uci, "走法格式无效")
+            self._clear_pending_move("房主判定这步棋无效")
             return
         if not self.game.board.is_legal(move):
-            self._notify("收到的联机走子不合法")
+            if self.session is not None and self.session.is_host:
+                self.session.send_reject(uci, "这步棋不合法")
+            self._clear_pending_move("房主判定这步棋不合法")
             return
         record = self.game.apply_move(
             move, by_player=(side_int == self.game.player_side), elapsed_ms=0
         )
         if record is None:
+            if self.session is not None and self.session.is_host:
+                self.session.send_reject(uci, "这步棋无法应用")
+            self._clear_pending_move("房主未能应用这步棋")
             return
-        self._set_busy(False)
-        self._play_move_sound(record)
         if self.session is not None and self.session.is_host:
             try:
                 self.session.send_move(uci, side)
             except Exception:
                 pass
+        self._clear_pending_move()
+        self._set_busy(False)
+        self._play_move_sound(record)
         self._refresh_all()
         self._animate_move(record, self._after_move)
 
@@ -1274,6 +1326,8 @@ class MainWindow(QWidget):
             return
         self.board.stop_move_animation()
         self._finish_started = True
+        self._pending_move_uci = None
+        self._pending_token += 1
         self._busy = False
         self._busy_text = ""
         self._stop_clock()

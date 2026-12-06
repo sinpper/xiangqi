@@ -59,12 +59,12 @@ namespace XiangqiLauncher
             }
             string runtime = Path.Combine(root, "app");
             string marker = Path.Combine(root, ".ready");
-            string appExe = Path.Combine(runtime, "Xiangqi.exe");
+            string appExe = FindAppExe(runtime);
             Log("root=" + root);
 
             Form splash = null;
             Label splashLabel = null;
-            if (!File.Exists(marker) || !File.Exists(appExe))
+            if (!File.Exists(marker) || appExe == null)
             {
                 splash = new Form
                 {
@@ -105,7 +105,7 @@ namespace XiangqiLauncher
                         locked = true;
                     }
 
-                    if (!File.Exists(marker) || !File.Exists(appExe))
+                    if (!File.Exists(marker) || appExe == null)
                     {
                         Log("prepare");
                         Prepare(runtime, marker, count =>
@@ -118,6 +118,11 @@ namespace XiangqiLauncher
                             splashLabel.Refresh();
                             Application.DoEvents();
                         });
+                    }
+                    appExe = FindAppExe(runtime);
+                    if (appExe == null)
+                    {
+                        throw new FileNotFoundException("解压完成但未找到中国象棋主程序。", runtime);
                     }
                     if (splash != null)
                     {
@@ -163,6 +168,19 @@ namespace XiangqiLauncher
                     }
                 }
             }
+        }
+
+        private static string FindAppExe(string runtime)
+        {
+            foreach (var name in new[] { "Xiangqi.exe", "Xiangqi-Windows-x64.exe" })
+            {
+                var candidate = Path.Combine(runtime, name);
+                if (File.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+            return null;
         }
 
         private static void Prepare(string runtime, string marker, Action<int> progress)

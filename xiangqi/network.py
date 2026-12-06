@@ -108,6 +108,7 @@ class NetworkSession(QObject):
     peer_joined = pyqtSignal(str)          # 房主：客户端 hello 后
     game_started = pyqtSignal(object)      # 客户端：收到 start
     move_received = pyqtSignal(str, str)   # uci, "red"/"black"
+    move_rejected = pyqtSignal(str, str)   # uci, reason
     resigned = pyqtSignal(str)             # "red"/"black"
     peer_left = pyqtSignal(str)            # 对方名称
     error = pyqtSignal(str)
@@ -345,6 +346,10 @@ class NetworkSession(QObject):
             side = str(message.get("side", ""))
             if side in ("red", "black"):
                 self.resigned.emit(side)
+        elif kind == "reject":
+            uci = str(message.get("uci", ""))
+            reason = str(message.get("reason") or "对方未接受这步棋")
+            self.move_rejected.emit(uci, reason)
         elif kind == "error":
             self._emit_error(str(message.get("message") or "对方报告了一个错误"))
         elif kind == "leave":
@@ -414,6 +419,13 @@ class NetworkSession(QObject):
 
     def send_resign(self, side: int) -> bool:
         return self._send({"type": "resign", "side": _side_name(side)})
+
+    def send_reject(self, uci: str, reason: str) -> bool:
+        return self._send({
+            "type": "reject",
+            "uci": str(uci),
+            "reason": str(reason)[:120],
+        })
 
     def send_error(self, message: str) -> bool:
         return self._send({"type": "error", "message": str(message)[:200]})

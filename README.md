@@ -274,7 +274,7 @@ Kivy 移动端位于 [mobile/](mobile/)，已由 GitHub Actions 成功构建 arm
 已生成**单文件**版本，目标电脑不需要安装 Python/PyQt5：
 
 - 构建产物：`dist/Xiangqi.exe`（约 37.4 MB，本仓库不提交二进制，运行 `build_exe.bat` 生成）
-- SHA-256：`93D017348ACEC32D619A564BEA5F4331D7FD33C8AA93CEA9D4F517003F5E4F51`
+- SHA-256：`647ACCD8F1E27966669971760E033A14DBFED62EB76E24A31D46CC7CE9372958`
 - 要求：Windows 10/11 x64；系统自带 .NET Framework 4.8
 - 分发时**只拷贝这一个 `Xiangqi.exe` 即可**。
 

@@ -30,9 +30,9 @@ python -m PyInstaller ^
     --onedir ^
     --windowed ^
     --name Xiangqi-Windows-x64 ^
-    --icon "build\xiangqi.ico" ^
-    --manifest "build\xiangqi.manifest" ^
-    --add-data "assets;assets" ^
+    --icon "%CD%\build\xiangqi.ico" ^
+    --manifest "%CD%\build\xiangqi.manifest" ^
+    --add-data "%CD%\assets;assets" ^
     --specpath "build" ^
     --workpath "build\pyi" ^
     --distpath "dist" ^
@@ -54,7 +54,7 @@ echo [3/4] Building single-file launcher...
     /out:"dist\Xiangqi.exe" ^
     /win32icon:"build\xiangqi.ico" ^
     /win32manifest:"build\xiangqi.manifest" ^
-    /resource:"dist\Xiangqi-Windows-x64.zip,payload.zip" ^
+    /resource:"%CD%\dist\Xiangqi-Windows-x64.zip",payload.zip ^
     /r:System.IO.Compression.dll ^
     /r:System.IO.Compression.FileSystem.dll ^
     /r:System.Windows.Forms.dll ^
